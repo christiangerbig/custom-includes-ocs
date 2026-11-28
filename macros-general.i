@@ -2401,7 +2401,7 @@ INIT_MIRROR_COLOR_TABLE		MACRO
 	ENDC
 	moveq	#\3-1,d7		; number of segments
 \1_init_mirror_color_table_loop1
-	lea	(\2-1)*2*WORD_SIZE(a1),a2 ; end of destination segment
+	lea	\2*2*WORD_SIZE(a1),a2	; end of destination segment
 	moveq	#\2-1,d6		; number of color gradients
 \1_init_mirror_color_table_loop2
 	move.w	(a0),(a1)+		; copy RGB4 value
