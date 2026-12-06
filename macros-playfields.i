@@ -189,10 +189,10 @@ SET_PLAYFIELD			MACRO
 	ADDF.W	cl1_BPL1PTH+WORD_SIZE,a0
 	moveq	#\2-1,d7	; playfield depth
 \1_set_playfield_loop
-	swap	d0
+	swap	d0		; high address
 	move.w	d0,(a0)		; BPLxPTH
 	addq.w	#QUADWORD_SIZE,a0
-	swap	d0
+	swap	d0		; low address
 	move.w	d0,LONGWORD_SIZE-QUADWORD_SIZE(a0) ; BPLxPTL
 	add.l	d1,d0		; next bitplane
 	dbf	d7,\1_set_playfield_loop
@@ -226,10 +226,10 @@ SET_DUAL_PLAYFIELD		MACRO
 	ADDF.W	cl1_BPL\*RIGHT(\1,1)PTH+WORD_SIZE,a0
 	moveq	#\2-1,d7	; playfield depth
 \1_set_dual_playfield_loop
-	swap	d0
+	swap	d0		; high address
 	move.w	d0,(a0)		; BPLxPTH
 	ADDF.W	QUADWORD_SIZE*2,a0
-	swap	d0
+	swap	d0		; low address
 	move.w	d0,LONGWORD_SIZE-(QUADWORD_SIZE*2)(a0) ; BPLxPTL
 	add.l	d1,d0
 	dbf	d7,\1_set_dual_playfield_loop

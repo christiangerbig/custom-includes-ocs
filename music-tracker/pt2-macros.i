@@ -441,7 +441,7 @@ pt_FtuLoop
 	dbhs	d7,pt_FtuLoop
 pt_FtuFound
 	MULUF.W	LONGWORD_SIZE,d0,d2
-	lea	pt_FtuPeriodTableStarts(pc),a1
+	lea	pt_FtuPeriodTablePointers(pc),a1
 	move.l	(a1,d0.w),a1		; period table address
 	moveq	#((pt_PeriodTableEnd-pt_PeriodTable)/WORD_SIZE)-1,d0
 	sub.b	d7,d0			; number of periods - loop counter = offset in periods table
@@ -774,7 +774,7 @@ pt_ChkTonePorta
 		CNOP 0,4
 pt_SetTonePorta
 		move.b	n_finetune(a2),d0
-		lea	pt_FtuPeriodTableStarts(pc),a1
+		lea	pt_FtuPeriodTablePointers(pc),a1
 		MULUF.W	LONGWORD_SIZE,d0,d2
 		move.l	(a1,d0.w),a1	; period table address
 		move.l	a1,d2
@@ -914,7 +914,7 @@ pt_ArpeggioFind
 	moveq	#0,d7
 	move.b	n_finetune(a2),d7
 	MULUF.W	LONGWORD_SIZE,d7,d0
-	lea	pt_FtuPeriodTableStarts(pc),a1
+	lea	pt_FtuPeriodTablePointers(pc),a1
 	move.l	(a1,d7.w),a1		; period table address for given finetune value
 	moveq	#((pt_PeriodTableEnd-pt_PeriodTable)/WORD_SIZE)-1,d7 ; number of periods
 pt_ArpLoop
@@ -1044,7 +1044,7 @@ pt_TonePortaSetPer
 	beq.s	pt_GlissSkip
 	move.b	n_finetune(a2),d0
 	MULUF.W	LONGWORD_SIZE,d0,d2
-	lea	pt_FtuPeriodTableStarts(pc),a1
+	lea	pt_FtuPeriodTablePointers(pc),a1
 	move.l	(a1,d0.w),a1		; period table address
 	move.l	a1,d2
 	moveq	#((pt_PeriodTableEnd-pt_PeriodTable)/WORD_SIZE)-1,d7 ; number of periods

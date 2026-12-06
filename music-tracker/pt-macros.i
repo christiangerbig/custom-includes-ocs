@@ -231,20 +231,20 @@ pt_InitSkip2
 	ENDM
 
 
-PT_INIT_FINETUNE_TABLE_STARTS	MACRO
+PT_INIT_FINETUNE_TABLE_POINTERS	MACRO
 ; Input
 ; Result
 ; no return value
 	CNOP 0,4
-pt_InitFtuPeriodTableStarts
+pt_InitFtuPeriodTablePointers
 	moveq	#pt_PeriodTableEnd-pt_PeriodTable,d0 ; period table length in bytes
 	lea	pt_PeriodTable(pc),a0
-	lea	pt_FtuPeriodTableStarts(pc),a1
+	lea	pt_FtuPeriodTablePointers(pc),a1
 	moveq	#pt_finetunenum-1,d7
-pt_InitFtuPeriodTableStartsLoop
+pt_InitFtuPeriodTablePointersLoop
 	move.l	a0,(a1)+		; period table pointer
 	add.l	d0,a0			; next period table pointer									; next period table, finetune + n
-	dbf	d7,pt_InitFtuPeriodTableStartsLoop
+	dbf	d7,pt_InitFtuPeriodTablePointersLoop
 	rts
 	ENDM
 

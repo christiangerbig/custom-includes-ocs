@@ -262,10 +262,10 @@ COP_SET_BITPLANE_POINTERS	MACRO
 		ADDF.W	\1_BPL1PTH+WORD_SIZE,a0
 		moveq	#\3-1,d7	; number of bitplanes
 \1_set_plane_pointers_loop
-		swap	d0
+		swap	d0		; high address
 		move.w	d0,(a0) 	; BPLxPTH
 		addq.w	#QUADWORD_SIZE,a0
-		swap	d0
+		swap	d0		; low address
 		move.w	d0,LONGWORD_SIZE-QUADWORD_SIZE(a0) ; BPLxPTL
 		add.l	d1,d0		; next bitplane
 		dbf	d7,\1_set_plane_pointers_loop
@@ -278,10 +278,10 @@ COP_SET_BITPLANE_POINTERS	MACRO
 		ADDF.W	\1_BPL1PTH+WORD_SIZE,a0
 		moveq	#\3-1,d7	; number of bitplanes
 \1_set_plane_pointers_loop1
-		swap	d0
+		swap	d0		; high address
 		move.w	d0,(a0)		; BPLxPTH
 		ADDF.W	QUADWORD_SIZE*2,a0
-		swap	d0
+		swap	d0		; low address
 		move.w	d0,LONGWORD_SIZE-(QUADWORD_SIZE*2)(a0) ; BPLxPTL
 		add.l	d1,d0		; next bitplane
 		dbf	d7,\1_set_plane_pointers_loop1
@@ -290,10 +290,10 @@ COP_SET_BITPLANE_POINTERS	MACRO
 		MOVEF.L	pf2_plane_width,d1
 		moveq	#\4-1,d7	; number of bitplanes
 \1_set_plane_pointers_loop2
-		swap	d0
+		swap	d0		; high address
 		move.w	d0,(a1)		; BPLxPTH
 		ADDF.W	QUADWORD_SIZE*2,a1
-		swap	d0
+		swap	d0		; low address
 		move.w	d0,LONGWORD_SIZE-(QUADWORD_SIZE*2)(a1) ; BPLxPTL
 		add.l	d1,d0		; next bitplane
 		dbf	d7,\1_set_plane_pointers_loop2

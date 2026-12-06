@@ -43,10 +43,10 @@ RASTER_TIME			MACRO
 ; Result
 	move.l	d0,-(a7)
 	move.w	VPOSR-DMACONR(a6),d0
-	swap	d0
-	move.w	VHPOSR-DMACONR(a6),d0
-	and.l	#$3ff00,d0
-	lsr.l	#8,d0
+	swap	d0			; high word: VPOSR
+	move.w	VHPOSR-DMACONR(a6),d0	; low word: VHPOSR
+	and.l	#$3ff00,d0		; only V0..V9
+	lsr.l	#8,d0			; adjust bits
 	cmp.l	rt_rasterlines_number(a3),d0
 	blt.s	raster_time_skip\@
 	move.l	d0,rt_rasterlines_number(a3)
@@ -1871,8 +1871,8 @@ GET_SINE_BARS_YZ_COORDINATES MACRO
 		ext.w	d0
 		move.w	d0,(a1)+	; z vector
 		move.w	(a0,d2.w),d0	; sin(w)
-		MULSF.W \1_y_radius*2,d0,d1 ; y' = (yr*sin(w))/2^15
-		swap	d0
+		MULSF.W \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + center
 		MULUF.W \3,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y
@@ -1910,8 +1910,8 @@ GET_SINE_BARS_YZ_COORDINATES MACRO
 		move.w	d0,(a1)+	; z vector
 		move.w	d2,d0
 		move.w	(a0,d0.w),d0	; sin(w)
-		MULSF.W \1_y_radius*2,d0,d1 ; y' = (yr*sin(w))/2^15
-		swap	d0
+		MULSF.W \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + y center
 		MULUF.W \3,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y position
@@ -1984,11 +1984,11 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 		move.w	d2,d0
 		move.w	(a0,d0.w),d0	; sin(w)
 		move.w	d1,(a1)+	; z vector
-		MULSF.W \1_y_radius*2,d0,d1 ; y' = (yr*sin(w))/2^15
-		swap	d0
+		MULSF.W \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + y center
 		MULUF.W	\3,d0,d1	; y offset in cl
-		move.w	d0,(a1)+	; y position
+		move.w	d0,(a1)+	; store y
 		add.w	d5,d2		; y distance to next bar
 		and.w	d3,d2		; remove overflow
 		dbf	d6,\1_get_yz_coordinates_loop2
@@ -2028,11 +2028,11 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 		move.w	d0,(a1)+	; z vector
 		move.w	d2,d0
 		move.w	(a0,d0.w),d0	; sin(w)
-		MULSF.W \1_y_radius*2,d0,d1 ; y' = (yr*sin(w))/2^15
-		swap	d0
+		MULSF.W \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + y center
 		MULUF.W	\3,d0,d1	; y offset in cl
-		move.w	d0,(a1)+	; y position
+		move.w	d0,(a1)+	; store y
 		add.w	d5,d2		; y distance to next bar
 		cmp.w	d3,d2		; 360° ?
 		blt.s	\1_get_yz_coordinates_skip3
