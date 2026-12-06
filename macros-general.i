@@ -1851,12 +1851,12 @@ GET_SINE_BARS_YZ_COORDINATES MACRO
 		move.l	a4,-(a7)
 		move.w	\1_y_angle(a3),d2
 		move.w	d2,d0				
-		MOVEF.W (sine_table_length)*WORD_SIZE-1,d5 ; overflow 360°
+		MOVEF.W (sine_table_length)*WORD_SIZE-1,d5 ; overflow
 		addq.w	#\1_y_angle_speed,d0 ; next y angle
 		and.w	d5,d0		; remove overflow
 		move.w	d0,\1_y_angle(a3) 
 		MOVEF.W \1_y_distance*WORD_SIZE,d3
-		MOVEF.W (sine_table_length/4)*WORD_SIZE,d4 ; 90°
+		MOVEF.W (sine_table_length/4)*WORD_SIZE,d4 ; cos angle
 		lea	sine_table(pc),a0
 		lea	\1_yz_coordinates(pc),a1
 		move.w	#\1_y_center,a2
@@ -1886,14 +1886,14 @@ GET_SINE_BARS_YZ_COORDINATES MACRO
 		move.l	a4,-(a7)
 		move.w	\1_y_angle(a3),d2
 		move.w	d2,d0				
-		MOVEF.W sine_table_length*WORD_SIZE,d3 ; overflow 360°
+		MOVEF.W sine_table_length*WORD_SIZE,d3 ; overflow
 		addq.w	#\1_y_angle_speed*WORD_SIZE,d0
-		cmp.w	d3,d0		; 360° ?
+		cmp.w	d3,d0		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip1
-		sub.w	d3,d0		; reset y angle
+		sub.w	d3,d0		; reset angle
 \1_get_yz_coordinates_skip1
 		move.w	d0,\1_y_angle(a3) 
-		MOVEF.W (sine_table_length/4)*WORD_SIZE,d4 ; 90°
+		MOVEF.W (sine_table_length/4)*WORD_SIZE,d4 ; cos angle
 		MOVEF.W \1_y_distance*WORD_SIZE,d5
 		lea	sine_table(pc),a0
 		lea	\1_yz_coordinates(pc),a1
@@ -1916,9 +1916,9 @@ GET_SINE_BARS_YZ_COORDINATES MACRO
 		MULUF.W \3,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y position
 		add.w	d5,d2		; y distance to next bar
-		cmp.w	d3,d2		; 360° ?
+		cmp.w	d3,d2		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip3
-		sub.w	d3,d2		; reset y angle
+		sub.w	d3,d2		; reset angle
 \1_get_yz_coordinates_skip3
 		dbf	d7,\1_get_yz_coordinates_loop
 		move.l	(a7)+,a4
@@ -1960,11 +1960,11 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 		move.l	a4,-(a7)
 		move.w	\1_y_angle(a3),d2
 		move.w	d2,d0				
-		MOVEF.W (sine_table_length-1)*WORD_SIZE,d3 ; overflow 360°
+		MOVEF.W (sine_table_length-1)*WORD_SIZE,d3 ; overflow
 		addq.w	#\1_y_angle_speed*WORD_SIZE,d0
 		and.w	d3,d0		; remove overflow
 		move.w	d0,\1_y_angle(a3) 
-		MOVEF.W	(sine_table_length/4)*WORD_SIZE,d4 ; 90°
+		MOVEF.W	(sine_table_length/4)*WORD_SIZE,d4 ; cos angle
 		MOVEF.W \1_y_distance*WORD_SIZE,d5
 		lea	sine_table(pc),a0
 		lea	\1_yz_coordinates(pc),a1
@@ -2002,14 +2002,14 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 		move.l	a4,-(a7)
 		move.w	\1_y_angle(a3),d2
 		move.w	d2,d0				
-		MOVEF.W sine_table_length*WORD_SIZE,d3 ; overflow 360°
+		MOVEF.W sine_table_length*WORD_SIZE,d3 ; overflow
 		addq.w	#\1_y_angle_speed*WORD_SIZE,d0
-		cmp.w	d3,d0		; 360° ?
+		cmp.w	d3,d0		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip1
-		sub.w	d3,d0		; reset y angle
+		sub.w	d3,d0		; reset angle
 \1_get_yz_coordinates_skip1
 		move.w	d0,\1_y_angle(a3) 
-		MOVEF.W (sine_table_length/4)*WORD_SIZE,d4 ; 90°
+		MOVEF.W (sine_table_length/4)*WORD_SIZE,d4 ; cos angle
 		MOVEF.W \1_y_distance*WORD_SIZE,d5
 		lea	sine_table(pc),a0
 		lea	\1_yz_coordinates(pc),a1
@@ -2034,15 +2034,15 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 		MULUF.W	\3,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; store y
 		add.w	d5,d2		; y distance to next bar
-		cmp.w	d3,d2		; 360° ?
+		cmp.w	d3,d2		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip3
-		sub.w	d3,d2		; reset y angle
+		sub.w	d3,d2		; reset angle
 \1_get_yz_coordinates_skip3
 		dbf	d6,\1_get_yz_coordinates_loop2
 		addq.w	#\1_y_angle_step*WORD_SIZE,d2
-		cmp.w	d3,d2		; 360° ?
+		cmp.w	d3,d2		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip4
-		sub.w	d3,d2		; reset y angle
+		sub.w	d3,d2		; reset angle
 \1_get_yz_coordinates_skip4
 		dbf	d7,\1_get_yz_coordinates_loop1
 		move.l	(a7)+,a4
@@ -2052,7 +2052,14 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 
 
 RGB4_COLOR_FADER		MACRO
+; d6.w	RGB counter
+; d7.w	Number of colours
+; a2.w	Fader speed
+; a4.w	Fader speed
+; a5.w	Fader speed
 ; \1 STRING: Labels prefix
+; Result
+; d0.w	RGB counter
 	IFC "","\1"
 		FAIL Macro RGB4_COLOR_FADER: Labels prefix missing
 	ENDC
@@ -2092,6 +2099,7 @@ RGB4_COLOR_FADER		MACRO
 	or.b	d2,d0			; RGB
 	move.w	d0,(a0)+		; store RGB4
 	dbf	d7,\1_rgb4_fader_loop
+	move.w	d6,d0			; RGB counter
 	rts
 	CNOP 0,4
 \1_decrease_red

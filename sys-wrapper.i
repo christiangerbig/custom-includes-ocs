@@ -2228,7 +2228,7 @@ sfo_set_rgb4
 			or.b	d2,d0	; B4
 			move.w	d0,(a0)+ ; RGB4
 			dbf	d7,rgb4_screen_fader_out_loop
-			tst.w   d6	; fading finished ?
+			tst.w   d6	; fader finished ?
 			bne.s   sfo_rgb4_quit
 			move.w  #FALSE,sfo_rgb4_active(a3)
 sfo_rgb4_quit
@@ -3162,7 +3162,7 @@ sfi_set_rgb4
 			move.w	d0,(a0)+ ; RGB4
 			addq.w	#WORD_SIZE,a1
 			dbf	d7,rgb4_screen_fader_in_loop
-			tst.w	d6	; fading finished ?
+			tst.w	d6	; fader finished ?
 			bne.s	sfi_rgb4_screen_fader_quit
 			move.w	#FALSE,sfi_rgb4_active(a3)
 sfi_rgb4_screen_fader_quit
