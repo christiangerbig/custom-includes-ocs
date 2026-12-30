@@ -2,6 +2,7 @@ WAITBLIT			MACRO
 ; Input
 ; \1 STRING:	["BUSYBITBUG"] avoid Agnus Amiga 1000/2000-A blitter busy bit bug (optional)
 ; Result
+; no return value
 	IFC "BUSYBITBUG","\1"
 		tst.w	(a6) 
 	ENDC
@@ -16,6 +17,12 @@ WAITBLITQ			MACRO
 ; \1		DMA blitter busy bit in dx or immediate
 ; \2 STRING:	["BUSYBITBUG"] avoid Agnus Amiga 1000/2000-A blitter busy bit bug (optional)
 ; Result
+; no return value
+	IFC "","\1"
+		FAIL Macro WAITBLITQ: DMA blitter busy bit missing
+		MEXIT
+ 	ENDC
+
 	IFC "BUSYBITBUG","\2"
 		tst.w	(a6) 
 	ENDC
@@ -36,9 +43,10 @@ GET_LINE_PARAMETERS		MACRO
 ; pf1_plane_width
 ; pf1_depth3
 ; Result
-; d0.l  high word: BLTCON0, low word BLTCON1
+; d0.l  High word: BLTCON0, low word BLTCON1
 	IFC "","\1"
 		FAIL Macro GET_LINE_PARAMETERS: Labels prefix missing
+		MEXIT
 	ENDC
 	cmp.w	d1,d3
 	IFC "AREAFILL","\2"
@@ -72,23 +80,23 @@ GET_LINE_PARAMETERS		MACRO
 	ble.s	\1_get_line_parameters_skip3
 	SUBF.W	BLTCON1F_SUD,d5
 	exg	d2,d3			; swap dx with dy
-	MULUF.W	2,d5,d0			; octant #6,7
+	MULUF.W	2,d5			; octant #6,7
 \1_get_line_parameters_skip3
-	MULUF.W 4,d3,d0			; 4*dy
+	MULUF.W 4,d3			; 4*dy
 	move.w	d5,d0			; store octant
-	move.w	d3,d4			; 4*dy
+	move.w	d3,d4			; store 4*dy
 	swap	d4			; high word: 4*dy
-	MULUF.W	2,d2,d4			; dx*2
+	MULUF.W	2,d2			; 2*dx
 	move.w	d3,d4			; low word: 4*dy
 	sub.w	d2,d3			; (4*dy)-(2*dx)
 	bpl.s	\1_get_line_parameters_skip4
 	or.w	#BLTCON1F_SIGN,d0
 \1_get_line_parameters_skip4
 	IFC "","\3"
-		MULUF.W	2,d2,d5		; 2*(2*dx) = 4*dx
+		MULUF.W	2,d2		; 2*(2*dx) = 4*dx
 		sub.w	d2,d4		; low word: (4*dy)-(4*dx)
 		addq.w	#1*4,d2		; (4*dx)+(1*4)
-		MULUF.W WORD_BITS,d2,d5	; ((4*dx)+(1*4))*16 = length
+		MULUF.W WORD_BITS,d2	; ((4*dx)+(1*4))*16 = length
 		addq.w	#WORD_SIZE,d2	; width
 	ENDC
 	ENDM

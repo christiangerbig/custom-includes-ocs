@@ -1,4 +1,4 @@
-; Global labels
+; Global labels reference
 ;	SYS_TAKEN_OVER
 ;	COLOR_GRADIENT_RGB4
 
@@ -6,41 +6,45 @@
 ; Input
 ; d0.l	Memory size
 ; Result
-; d0.l	 memory block if successful or 0
+; d0.l	Memory block, otherwise 0
 	CNOP 0,4
 do_alloc_memory
 	move.l	#MEMF_CLEAR|MEMF_PUBLIC,d1
-	CALLEXECQ AllocMem
+	CALLEXEC AllocMem
+	rts
 
 
 ; Input
 ; d0.l	Memory size
 ; Result
-; d0.l	 memory block if successful or 0
+; d0.l	Memory block, otherwise 0
 	CNOP 0,4
 do_alloc_chip_memory
 	move.l	#MEMF_CLEAR|MEMF_CHIP|MEMF_PUBLIC,d1
-	CALLEXECQ AllocMem
+	CALLEXEC AllocMem
+	rts
 
 
 ; Input
 ; d0.l	Memory size
 ; Result
-; d0.l	 memory block if successful, otherwise 0
+; d0.l	Memory block, otherwise 0
 	CNOP 0,4
 do_alloc_fast_memory
 	move.l	#MEMF_CLEAR|MEMF_FAST|MEMF_PUBLIC,d1
-	CALLEXECQ AllocMem
+	CALLEXEC AllocMem
+	rts
 
 
 ; Input
-; d0.l	total playfield size in bytes
+; d0.l	Total playfield size in bytes
 ; Result
-; d0.l	 memory block if successful or 0
+; d0.l	Memory block, otherwise 0
 	CNOP 0,4
 do_alloc_bitmap_memory
 	move.l	#MEMF_CLEAR|MEMF_CHIP|MEMF_PUBLIC,d1
-	CALLEXECQ AllocMem
+	CALLEXEC AllocMem
+	rts
 
 
 	IFD SYS_TAKEN_OVER
@@ -74,6 +78,7 @@ read_VBR
 ; Input
 ; d0.l	Content VBR
 ; Result
+; no return value
 		CNOP 0,4
 write_VBR
 		or.w	#SRF_I0|SRF_I1|SRF_I2,SR ; highest interrupt level
@@ -140,11 +145,11 @@ wait_coploop
 
 ; Input
 ; a0.l	Copperlist
-; a1.l	Pointer table RGB4 colours
+; a1.l	RGB4 colours table
 ; d3.w	Offset 1st color register
 ; d7.w	Number of colors
 ; Result
-; d0	Kein Rückgabewert
+; no return value
 	CNOP 0,4
 cop_init_colors
 	move.w	d3,(a0)+		; COLORxx
@@ -156,10 +161,10 @@ cop_init_colors
 
 ; Input
 ; a0.l	Offset 1st colour register
-; a1.l	Pointer table RGB4 colours
+; a1.l	RGB4 colours table
 ; d7.w	Number of colors
 ; Result
-; d0	Kein Rückgabewert
+; no return value
 	CNOP 0,4
 cpu_init_colors
 	move.w	(a1)+,(a0)+		; COLORxx
@@ -172,12 +177,13 @@ cpu_init_colors
 ; d0.w	Current RGB4
 ; d6.w	Destination RGB4
 ; d7.w	Number of colours
-; a0.l	Pointer table RGB4 colours
+; a0.l	RGB4 colours table
 ; a1.w	Increase/decrease red
 ; a2.w	Increase/decrease green
 ; a4.w	Increase/decrease blue
 ; a5.l	Offset to next entry in colour table
 ; Result
+; no return value
 		CNOP 0,4
 init_color_gradient_rgb4_loop
 		move.w	d0,(a0)		; RGB4
