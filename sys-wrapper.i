@@ -5,16 +5,16 @@
 
 
 ; Global labels
-;	SYS_TAKEN_OVER
-;	PASS_RETURN_CODE
-;	PASS_GLOBAL_REFERENCES
-;	WRAPPER
-;	CUSTOM_MEMORY_USED
-;	TRAP0
-;	TRAP1
-;	TRAP2
-;	START_SECOND_COPPERLIST
-;	MEASURE_RASTERTIME
+; SYS_TAKEN_OVER
+; PASS_RETURN_CODE
+; PASS_GLOBAL_REFERENCES
+; WRAPPER
+; CUSTOM_MEMORY_USED
+; TRAP0
+; TRAP1
+; TRAP2
+; START_SECOND_COPPERLIST
+; MEASURE_RASTERTIME
 
 
 	IFND SYS_TAKEN_OVER
@@ -806,8 +806,8 @@ init_pal_screen_tags
 		CNOP 0,4
 init_pal_screen_color_spec
 		lea	pal_screen_color_spec(pc),a0
-		move.w	pf1_rgb4_color_table(pc),d2 ; COLOR00 RGB4
-		moveq	#NIBBLE_MASK_LOW,d0
+		move.w	pf1_color_table(pc),d2 ; COLOR00 RGB4
+		MOVEF.W	NIBBLE_MASK_LOW,d0
 		and.w	d2,d0		; B4
 		move.w	d2,d1
 		lsr.w	#4,d1
@@ -836,7 +836,7 @@ init_pal_screen_color_spec_loop
 		CNOP 0,4
 init_pal_screen_rgb4_colors
 		lea	pal_screen_rgb4_colors(pc),a0 ; for LoadRGB4()
-		move.w	pf1_rgb4_color_table(pc),d0 ; COLOR00 RGB4
+		move.w	pf1_color_table(pc),d0 ; COLOR00 RGB4
 		IFEQ screen_fader_enabled
 			MOVEF.W	pal_screen_max_colors_number-1,d7
 		ELSE
@@ -1831,7 +1831,7 @@ alloc_pf_extra_memory
 		lea	pf_extra_bitmap1(a3),a2
 		lea	extra_pf1(a3),a4
 		lea	pf_extra_attributes(pc),a5
-		moveq	#pf_extra_number-1,d7
+		MOVEF.W	pf_extra_number-1,d7
 alloc_pf_extra_memory_loop
 		move.l	(a5)+,d0	; width in bytes
 		move.l	(a5)+,d1	; height
@@ -1863,7 +1863,7 @@ alloc_sprite_memory1
 		lea	spr0_bitmap1(a3),a2
 		lea	spr0_construction(a3),a4
 		lea	sprite_attributes1(pc),a5
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 alloc_sprite_memory1_loop
 		move.l	(a5)+,d0	; width in bytes
 		move.l	(a5)+,d1	; height
@@ -1895,7 +1895,7 @@ alloc_sprite_memory2
 		lea	spr0_bitmap2(a3),a2
 		lea	spr0_display(a3),a4
 		lea	sprite_attributes2(pc),a5
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 alloc_sprite_memory2_loop
 		move.l	(a5)+,d0	; width in bytes
 		move.l	(a5)+,d1	; height
@@ -2132,7 +2132,7 @@ sf_get_screen_colors_skip1
 			move.l	a0,a2   ; color map
 			move.l	sf_screen_color_table(a3),a4
 			move.l	_GfxBase(pc),a6
-			moveq	#sf_rgb4_colors_number-1,d7
+			MOVEF.W	sf_rgb4_colors_number-1,d7
 sf_get_screen_colors_loop
 			move.l	d2,d0	; index in color table
 			move.l	a2,a0	; color map
@@ -2185,7 +2185,7 @@ sf_fade_out_screen_loop
 rgb4_screen_fader_out
 			MOVEF.W	sf_rgb4_colors_number*3,d6 ; RGB counter
 			move.l	sf_screen_color_cache(a3),a0 ; destination calues
-			move.w	pf1_rgb4_color_table(pc),a1 ; destination COLOR00 from table
+			move.w	pf1_color_table(pc),a1 ; destination COLOR00 from table
 			move.w  #sfo_fader_speed,a4 ; decrement/increment RGB values
 			MOVEF.W sf_rgb4_colors_number-1,d7
 rgb4_screen_fader_out_loop
@@ -3353,7 +3353,7 @@ free_audio_memory_skip
 free_sprite_memory2
 		lea	spr0_bitmap2(a3),a2
 		lea	sprite_attributes2(pc),a4
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 free_sprite_memory2_loop
 		move.l	(a2)+,d0
 		bne.s	free_sprite_memory2_skip
@@ -3379,7 +3379,7 @@ free_sprite_memory2_skip
 free_sprite_memory1
 		lea	spr0_bitmap1(a3),a2
 		lea	sprite_attributes1(pc),a4
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 free_sprite_memory1_loop
 		move.l	(a2)+,d0
 		bne.s	free_sprite_memory1_skip
@@ -3406,7 +3406,7 @@ free_sprite_memory1_skip
 free_pf_extra_memory
 		lea	pf_extra_bitmap1(a3),a2
 		lea	pf_extra_attributes(pc),a4
-		moveq	#pf_extra_number-1,d7
+		MOVEF.W	pf_extra_number-1,d7
 free_pf_extra_memory_loop
 		move.l	(a2)+,d0
 		bne.s	free_pf_extra_memory_skip

@@ -1,6 +1,7 @@
 RS_ALIGN_LONGWORD		MACRO
 ; Input
 ; Result
+; no return value
 	IFNE __RS%4
 		RS.W 1
 	ENDC
@@ -10,6 +11,7 @@ RS_ALIGN_LONGWORD		MACRO
 WAIT_LEFT_MOUSE_BUTTON		MACRO
 ; Input
 ; Result
+; no return value
 wait_left_button_loop\@
 	btst	#CIAB_GAMEPORT0,CIAPRA(a4)
 	bne.s	wait_left_button_loop\@
@@ -19,6 +21,7 @@ wait_left_button_loop\@
 WAIT_RIGHT_MOUSE_BUTTON		MACRO
 ; Input
 ; Result
+; no return value
 wait_right_button_loop\@
 	btst	#POTINPB_DATLY-8,POTINP-DMACONR(a6)
 	bne.s	wait_right_button_loop\@
@@ -28,6 +31,7 @@ wait_right_button_loop\@
 WAIT_MOUSE			MACRO	; !ONLY for testing purposes!
 ; Input
 ; Result
+; no return value
 wm_loop\@
 	move.w	_CUSTOM+VHPOSR,_CUSTOM+COLOR00
 	btst	#POTINPB_DATLY-8,_CUSTOM+POTINP
@@ -41,6 +45,7 @@ RASTER_TIME			MACRO
 ; Global reference
 ; rt_rasterlines_number
 ; Result
+; no return value
 	move.l	d0,-(a7)
 	move.w	VPOSR-DMACONR(a6),d0
 	swap	d0			; high word: VPOSR
@@ -62,8 +67,10 @@ SHOW_BEAM_POSITION		MACRO
 ; Input
 ; \1 WORD:	RGB4 hex value
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro SHOW_BEAM_POSITION: RGB4 value missing
+		MEXIT
 	ENDC
 
 	move.w	#\1,COLOR00-DMACONR(a6)
@@ -73,6 +80,7 @@ SHOW_BEAM_POSITION		MACRO
 AUDIO_TEST			MACRO
 ; Input
 ; Result
+; no return value
 	lea	$20000,a0		; dummy chip memory address
 	move.l	a0,AUD0LCH-DMACONR(a6)
 	move.l	a0,AUD1LCH-DMACONR(a6)
@@ -98,14 +106,18 @@ MOVEF				MACRO
 ; \1 NUMBER:	Source value
 ; \2 STRING:	Target
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro MOVEF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro MOVEF: Source value missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro MOVEF: Target missing
+		MEXIT
 	ENDC
 
 	IFC "B","\0"
@@ -162,8 +174,10 @@ ADDF				MACRO
 ; \1 NUMBER:	8/16 bit source
 ; \2 STRING:	Target
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro ADDF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro ADDF: Source missing
@@ -173,6 +187,7 @@ ADDF				MACRO
 	ENDC
 	IFC "","\2"
 		FAIL Macro ADDF: Destination missing
+		MEXIT
 	ENDC
 
 	IFC "B","\0"
@@ -238,17 +253,21 @@ SUBF				MACRO
 ; \1 NUMBER:	8/16 bit source value
 ; \2 STRING:	Target
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro SUBF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro SUBF: Source missing
+		MEXIT
 	ENDC
 	IFEQ \1
 		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SUBF: Target missing
+		MEXIT
 	ENDC
 
 	IFC "B","\0"
@@ -307,17 +326,22 @@ MULUF				MACRO
 ; \2 NUMBER:	Product
 ; \3 STRING:	Scratch register (optional)
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro MULUF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro MULUF: Factor missing
+		MEXIT
 	ENDC
 	IFEQ \1
 		FAIL Macro MULUF: Factor is 0
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro MULUF: Product missing
+		MEXIT
 	ENDC
 
 	IFEQ (\1)-2			; *2
@@ -1203,14 +1227,18 @@ MULSF				MACRO
 ; \2 NUMBER:	Product
 ; \3 STRING:	Scratch register (optional)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro MULSF: Signed factor missing
+		MEXIT
 	ENDC
 	IFEQ \1
 		FAIL Macro MULSF: Factor is 0
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro MULSF: Product missing
+		MEXIT
 	ENDC
 
 	ext.l	\2
@@ -1225,15 +1253,18 @@ DIVUF				MACRO
 ; \2 NUMBER:	Divident
 ; \3 STRING:	Scratch register
 ; Result
-; \3 NUMBER	Result
+; \3 NUMBER	Calculation result
 	IFC "","\0"
 		FAIL Macro DIVUF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro DIVUF: Divsor missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro DIVUF: Divident missing
+		MEXIT
 	ENDC
 
 	moveq	#-1,\3			; counter for result
@@ -1250,14 +1281,18 @@ CMPF MACRO
 ; \1 NUMBER:	8/16/32 bit source
 ; \2 STRING:	Destination
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro CMPF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro CMPF: Source missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CMPF: Target missing
+		MEXIT
 	ENDC
 	
 	IFEQ \1
@@ -1276,18 +1311,21 @@ CPU_LOAD_COLORMAP			MACRO
 ; Global reference
 ; cpu_init_colors
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CPU_LOAD_COLORMAP: 1st colour register offset missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CPU_LOAD_COLORMAP: Number of colours missing
+		MEXIT
 	ENDC
 
 	lea	(\1)-DMACONR(a6),a0	; 1st colour register
 	IFNC "","\3"
 		lea	\3(pc),a1	; colour table
 	ENDC
-	moveq	#\2-1,d7		; number of colours
+	MOVEF.W	\2-1,d7			; number of colours
 	bsr	cpu_init_colors
 	ENDM
 
@@ -1310,9 +1348,11 @@ INIT_CHARS_OFFSETS MACRO
 \1_init_chars_offsets
 	IFC "","\0"
 		FAIL Macro INIT_CHARS_OFFSETS: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_OFFSETS: Labels prefix missing
+		MEXIT
 	ENDC
 
 	IFC "W","\0"
@@ -1374,9 +1414,11 @@ INIT_CHARS_X_POSITIONS	MACRO
 \1_init_chars_x_positions
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_X_POSITIONS: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_CHARS_X_POSITIONS: Pixel resolution missing
+		MEXIT
 	ENDC
 
 	moveq	#0,d0			; 1st x
@@ -1399,9 +1441,9 @@ INIT_CHARS_X_POSITIONS	MACRO
 		ENDC
 	ENDC
 	IFC "","\4"
-		moveq	#(\1_text_chars_number)-1,d7
+		MOVEF.W	(\1_text_chars_number)-1,d7
 	ELSE
-		moveq	#(\1_\4)-1,d7	; number of characters
+		MOVEF.W	(\1_\4)-1,d7	; number of characters
 	ENDC
 \1_init_chars_x_positions_loop
 	IFNC "BACKWARDS","\3"
@@ -1429,15 +1471,16 @@ INIT_CHARS_Y_POSITIONS	MACRO
 \1_init_chars_y_positions
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_Y_POSITIONS: Labels prefix missing
+		MEXIT
 	ENDC
 
 	moveq	#0,d0			; 1st y
 	moveq	#\1_text_char_y_size,d1 ; next chracter image
 	lea	\1_chars_y_positions(pc),a0
 	IFC "","\2"
-		moveq	#(\1_text_chars_number)-1,d7
+		MOVEF.W	(\1_text_chars_number)-1,d7
 	ELSE
-		moveq	#(\1_\2)-1,d7	; number of characters
+		MOVEF.W	(\1_\2)-1,d7	; number of characters
 	ENDC
 \1_init_chars_y_positions_loop
 	move.w	d0,(a0)+		; y position
@@ -1460,6 +1503,7 @@ INIT_CHARS_IMAGES		MACRO
 \1_init_chars_images
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_IMAGES: Labels prefix missing
+		MEXIT
 	ENDC
 
 	lea	\1_chars_image_pointers(pc),a2
@@ -1492,12 +1536,14 @@ GET_NEW_CHAR_IMAGE		MACRO
 ; _char_toggle_image
 ; _char_words_counter
 ; Result
-; d0.l		 character image
+; d0.l	character image address
 	IFC "","\0"
 		FAIL Macro GET_NEW_CHAR_IMAGE: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro GET_NEW_CHAR_IMAGE: Labels prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1654,14 +1700,18 @@ INIT_COLOR_GRADIENT_RGB4	MACRO
 ; \7 LONGWORD:		Offset table start (optional)
 ; \8 LONGWORD:		Offset next entry (optional)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COLOR_GRADIENT_RGB4: RGB4 current missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COLOR_GRADIENT_RGB4: RGB4 destination missing
-	ENDC					
+		MEXIT
+	ENDC
 	IFC "","\3"
 		FAIL Macro COLOR_GRADIENT_RGB4: Number of colours missing
+		MEXIT
 	ENDC
 
 	move.l	#\1,d0			; RGB4 current
@@ -1705,8 +1755,10 @@ COPY_IMAGE_TO_BITPLANE		MACRO
 ; _image_x_size
 ; _image_y_size
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COPY_IMAGE_TO_BITPLANE: Labels prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1732,9 +1784,9 @@ COPY_IMAGE_TO_BITPLANE		MACRO
 		move.w	#(\4_plane_width*\4_depth)-\1_image_plane_width,a6
 	ENDC
 	IFC "","\4"
-		moveq	#pf1_depth3-1,d7
+		MOVEF.W	pf1_depth3-1,d7
 	ELSE
-		moveq	#\4_depth-1,d7
+		MOVEF.W	\4_depth-1,d7
 	ENDC
 \1_copy_image_to_bitplane_loop1
 	bsr.s	\1_copy_image_data
@@ -1752,7 +1804,7 @@ COPY_IMAGE_TO_BITPLANE		MACRO
 	ENDC
 	MOVEF.W	\1_image_y_size-1,d6
 \1_copy_image_data_loop1
-	moveq	#(\1_image_x_size/WORD_BITS)-1,d5
+	MOVEF.W	(\1_image_x_size/WORD_BITS)-1,d5
 \1_copy_image_data_loop2
 	move.w	(a0)+,(a2)+
 	dbf	d5,\1_copy_image_data_loop2
@@ -1769,14 +1821,17 @@ INIT_DISPLAY_PATTERN		MACRO
 ; \2 NUMBER:	Column width
 ; Global reference
 ; pf1_display
-; cl2_display_width
+; cl2_chunky_columns_number
 ; pf1_plane_width
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro INIT_DISPLAY_PATTERN: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_DISPLAY_PATTERN: Column width missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1786,9 +1841,9 @@ INIT_DISPLAY_PATTERN		MACRO
 	moveq	#1,d3			; 1st colour number
 	move.l	pf1_display(a3),a0
 	move.l	(a0),a0
-	moveq	#cl2_display_width-1,d7 ; number of columns
+	MOVEF.W	cl2_chunky_columns_number-1,d7
 \1_init_display_pattern_loop1
-	moveq	#\2-1,d6		; column width
+	MOVEF.W	\2-1,d6			; column width
 \1_init_display_pattern_loop2
 	move.w	d0,d1			; columns counter
 	move.w	d0,d2
@@ -1846,14 +1901,18 @@ GET_SINE_BARS_YZ_COORDINATES MACRO
 ; _y_radius
 ; _bars_number
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro GET_SINE_BARS_YZ_COORDINATES: Labels-Prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro GET_SINE_BARS_YZ_COORDINATES: Sine table length missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro GET_SINE_BARS_YZ_COORDINATES: Multiplier y offset in copperlist missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1872,7 +1931,7 @@ GET_SINE_BARS_YZ_COORDINATES MACRO
 		lea	\1_yz_coordinates(pc),a1
 		move.w	#\1_y_center,a2
 		move.w	#((sine_table_length/3)*2)*WORD_SIZE,a4 ; 270°
-		moveq	#\1_bars_number-1,d7
+		MOVEF.W	\1_bars_number-1,d7
 \1_get_yz_coordinates_loop
 		cmp.w	d4,d2		; behind ?
 		slt	d0
@@ -1910,7 +1969,7 @@ GET_SINE_BARS_YZ_COORDINATES MACRO
 		lea	\1_yz_coordinates(pc),a1
 		move.w	#\1_y_center,a2
 		move.w	#((sine_table_length/3)*2)*WORD_SIZE,a4 ; 270°
-		moveq	#\1_bars_number-1,d7
+		MOVEF.W	\1_bars_number-1,d7
 \1_get_yz_coordinates_loop
 		cmp.w	d4,d2		; behind ?
 		slt	d0
@@ -1951,19 +2010,23 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 ; _y_angle_speed
 ; _y_distance
 ; _y_center
-; _display_width
+; _chunky_columns_number
 ; _bars_number
 ; _y_radius
 ; _y_angle_step
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Sine table length missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Multiplier y offset in copperlist missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1982,9 +2045,9 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 		lea	\1_yz_coordinates(pc),a1
 		move.w	#\1_y_center,a2
 		move.w	#((sine_table_length/3)*2)*WORD_SIZE,a4 ; 270°
-		moveq	#(\*LEFT(\3,3)_display_width-1)-1,d7 ; number of colums
+		MOVEF.W	(\*LEFT(\3,3)_chunky_columns_number-1)-1,d7 ; number of colums
 \1_get_yz_coordinates_loop1
-		moveq	#\1_bars_number-1,d6
+		MOVEF.W	\1_bars_number-1,d6
 \1_get_yz_coordinates_loop2
 		cmp.w	d4,d2		; behind ?
 		slt	d0
@@ -2027,9 +2090,9 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 		lea	\1_yz_coordinates(pc),a1
 		move.w	#\1_y_center,a2
 		move.w	#((sine_table_length/3)*2)*WORD_SIZE,a4
-		moveq	#(\*LEFT(\3,3)_display_width-1)-1,d7 ; number of colums
+		MOVEF.W	(\*LEFT(\3,3)_chunky_columns_number-1)-1,d7
 \1_get_yz_coordinates_loop1
-		moveq	#\1_bars_number-1,d6
+		MOVEF.W	\1_bars_number-1,d6
 \1_get_yz_coordinates_loop2
 		cmp.w	d4,d2		; behind ?
 		slt	d0
@@ -2064,20 +2127,21 @@ GET_TWISTED_BARS_YZ_COORDINATES MACRO
 
 
 RGB4_COLOR_FADER		MACRO
-; d6.w	RGB counter
-; d7.w	Number of colours
-; a2.w	Fader speed
-; a4.w	Fader speed
-; a5.w	Fader speed
-; \1 STRING: Labels prefix
+; \1 STRING:	Labels prefix
+; d6.w		RGB counter
+; d7.w		Number of colours
+; a2.w		Fader speed
+; a4.w		Fader speed
+; a5.w		Fader speed
 ; Result
 ; d0.w	RGB counter
 	IFC "","\1"
 		FAIL Macro RGB4_COLOR_FADER: Labels prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
-\1_rgb4_fader_loop
+\1_fader_loop
 	move.w	(a0),d0			; RGB4 current
 	move.w	d0,d1
 	and.w	#NIBBLE_MASK_HIGH,d1	; G4 current
@@ -2087,7 +2151,7 @@ RGB4_COLOR_FADER		MACRO
 	move.w	(a1)+,d3		; RGB4 destination
 	move.w	d3,d4
 	and.w	#NIBBLE_MASK_HIGH,d4	; G4 destination
-	moveq	#NIBBLE_MASK_LOW,d5
+	MOVEF.W	NIBBLE_MASK_LOW,d5
 	and.b	d3,d5			; B4 destination
 	clr.b	d3			; R4 destination
 	cmp.w	d3,d0
@@ -2111,7 +2175,7 @@ RGB4_COLOR_FADER		MACRO
 	move.b	d1,d0			; RG0
 	or.b	d2,d0			; RGB
 	move.w	d0,(a0)+		; store RGB4
-	dbf	d7,\1_rgb4_fader_loop
+	dbf	d7,\1_fader_loop
 	move.w	d6,d0			; RGB counter
 	rts
 	CNOP 0,4
@@ -2167,57 +2231,62 @@ COPY_RGB4_COLORS_TO_COPPERLIST	MACRO
 ; \4 STRING:	Offset in copperlist colour
 ; \5 LONGWORD:	Offset base (optional)
 ; Global reference
-; _rgb4_copy_colors_active
-; _rgb4_colors_number
-; _rgb4_start_color
-; _rgb4_color_table
-; _rgb4_color_table_offset
+; _copy_colors_active
+; _colors_number
+; _start_color
+; _color_table
+; _color_table_offset
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COPY_RGB4_COLORS_TO_COPPERLIST: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COPY_RGB4_COLORS_TO_COPPERLIST: Color table prefix missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro COPY_RGB4_COLORS_TO_COPPERLIST: Copperlist prefix missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro COPY_RGB4_COLORS_TO_COPPERLIST: Offset in copperlist colour missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
-\1_rgb4_copy_color_table
+\1_copy_color_table
 	IFNE \3_size2
 		move.l	a4,-(a7)
 	ENDC
-	tst.w	\1_rgb4_copy_colors_active(a3)
-	bne.s	\1_rgb4_copy_color_table_skip2
-	lea	\2_rgb4_color_table+(\1_rgb4_color_table_offset*WORD_SIZE)(pc),a0 ; colours buffer
+	tst.w	\1_copy_colors_active(a3)
+	bne.s	\1_copy_color_table_skip2
+	lea	\2_color_table+(\1_color_table_offset*WORD_SIZE)(pc),a0 ; colours buffer
 	move.l	\3_display(a3),a1
 	IFC "","\5"
-		ADDF.W	\4+(\1_rgb4_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
+		ADDF.W	\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
 	ELSE
-		ADDF.W	\5+\4+(\1_rgb4_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
+		ADDF.W	\5+\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
 	ENDC
 	IFNE \3_size1
 		move.l	\3_construction1(a3),a2
 		IFC "","\5"
-			ADDF.W	\4+(\1_rgb4_start_color*LONGWORD_SIZE)+WORD_SIZE,a2
+			ADDF.W	\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a2
 		ELSE
-			ADDF.W	\5+\4+(\1_rgb4_start_color*LONGWORD_SIZE)+WORD_SIZE,a2
+			ADDF.W	\5+\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a2
 		ENDC
 	ENDC
 	IFNE \3_size2
 		move.l	\3_construction2(a3),a4
 		IFC "","\5"
-			ADDF.W	\4+(\1_rgb4_start_color*LONGWORD_SIZE)+WORD_SIZE,a4
+			ADDF.W	\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a4
 		ELSE
-			ADDF.W	\5+\4+(\1_rgb4_start_color*LONGWORD_SIZE)+WORD_SIZE,a4
+			ADDF.W	\5+\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a4
 		ENDC
 	ENDC
-	MOVEF.W	\1_rgb4_colors_number-1,d7
-\1_rgb4_copy_color_table_loop
+	MOVEF.W	\1_colors_number-1,d7
+\1_copy_color_table_loop
 	move.w	(a0)+,d0		; RGB4
 	move.w	d0,(a1)			; colour
 	addq.w	#LONGWORD_SIZE,a1 	; next colour register
@@ -2229,11 +2298,11 @@ COPY_RGB4_COLORS_TO_COPPERLIST	MACRO
 		move.w	d0,(a4)		; colour
 		addq.w	#LONGWORD_SIZE,a4 ; next colour register
 	ENDC
-	dbf	d7,\1_rgb4_copy_color_table_loop
-	tst.w	\1_rgb4_colors_counter(a3)
-	bne.s	\1_rgb4_copy_color_table_skip2
-	move.w	#FALSE,\1_rgb4_copy_colors_active(a3)
-\1_rgb4_copy_color_table_skip2
+	dbf	d7,\1_copy_color_table_loop
+	tst.w	\1_colors_counter(a3)
+	bne.s	\1_copy_color_table_skip2
+	move.w	#FALSE,\1_copy_colors_active(a3)
+\1_copy_color_table_skip2
 	IFNE \3_size2
 		move.l	(a7)+,a4
 	ENDC
@@ -2325,14 +2394,18 @@ INIT_CUSTOM_ERROR_ENTRY		MACRO
 ; \2 POINTER:		Error text
 ; \3 BYTE_SIGNED:	Error text length
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro INIT_CUSTOM_ERROR_ENTRY: Error number missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_CUSTOM_ERROR_ENTRY: Error text missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_CUSTOM_ERROR_ENTRY: Error text length missing
+		MEXIT
 	ENDC
 
 	moveq	#\1-1,d0
@@ -2353,23 +2426,30 @@ INIT_INTUI_TEXT			MACRO
 ; \5 WORD:	TopEdge
 ; \6 POINTER:	Text
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro INIT_INTUI_TEXT: Intuition text structure missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_INTUI_TEXT: FrontPen missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_INTUI_TEXT: BackPen missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro INIT_INTUI_TEXT: LeftEdge missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro INIT_INTUI_TEXT: TopEdge missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro INIT_INTUI_TEXT: Text missing
+		MEXIT
 	ENDC
 
 	lea	\1(pc),a0
@@ -2400,21 +2480,27 @@ INIT_MIRROR_COLOR_TABLE		MACRO
 \1_init_mirror_color_table
 	IFC "","\1"
 		FAIL Macro MIRROR_COLOR_TABLE: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Number of colour gradients missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Number of colour segments missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Source colour table missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Destination colour table missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Pointer base for destination missing
+		MEXIT
 	ENDC
 
 	lea	\4(pc),a0		; source: colour table
@@ -2424,10 +2510,10 @@ INIT_MIRROR_COLOR_TABLE		MACRO
 	IFC "a3","\6"
 		move.l	\5(\6),a1	; destination: colour table
 	ENDC
-	moveq	#\3-1,d7		; number of segments
+	MOVEF.W	\3-1,d7			; number of segments
 \1_init_mirror_color_table_loop1
 	lea	\2*2*WORD_SIZE(a1),a2	; end of destination segment
-	moveq	#\2-1,d6		; number of colour gradients
+	MOVEF.W	\2-1,d6			; number of colour gradients
 \1_init_mirror_color_table_loop2
 	move.w	(a0),(a1)+		; copy RGB4 value
 	move.w	(a0)+,-(a2)
